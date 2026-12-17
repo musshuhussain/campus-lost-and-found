@@ -3,241 +3,403 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LostLink - Campus Lost and Found</title>
+<meta name="theme-color" content="#0f2238">
+<title>LostLink - Campus lost and found</title>
+<meta name="description" content="Report what you lost or found on campus. LostLink reads the photo and shows the closest matches.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#16202e; --muted:#5b6b7f; --line:#d9e2ec; --brand:#1d5fd1; --bg:#f4f8fc; }
+  :root {
+    --midnight:#0f2238; --slate:#1b3556; --frost:#e8f1f8; --ice:#cfe2f1;
+    --brass:#b7863a; --brass-l:#e3bd73; --brass-xl:#f1d79a;
+    --ink:#12243a; --muted:#4c6078; --paper:#fbfdff; --red:#a82e2e; --green:#1f6b4a;
+    --display:"Gloock", Georgia, "Times New Roman", serif;
+    --body:"Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color:var(--ink); background:var(--bg); }
-  main { max-width: 560px; margin: 0 auto; padding: 20px 16px 56px; }
-  h1 { font-size: 26px; margin: 8px 0 2px; }
-  h2 { font-size: 19px; margin: 24px 0 10px; }
-  .sub { color: var(--muted); margin: 0 0 16px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; }
-  .tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
-  .tabs button, .toggle button { padding:12px; border:1px solid var(--line); background:#fff; border-radius:10px; font-size:16px; cursor:pointer; }
-  .tabs button.on, .toggle button.on { background:var(--brand); color:#fff; border-color:var(--brand); }
-  .toggle { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:6px; }
-  label { display:block; font-weight:600; margin:14px 0 6px; }
-  input[type=text], textarea { width:100%; padding:12px; font-size:16px; border:1px solid var(--line); border-radius:10px; font-family:inherit; }
-  textarea { min-height: 90px; resize: vertical; }
-  input[type=file] { width:100%; font-size:15px; }
-  #preview { max-width:100%; max-height:220px; border-radius:10px; margin-top:10px; display:none; }
-  #submit { width:100%; margin-top:20px; padding:14px; font-size:17px; font-weight:600; color:#fff; background:var(--brand); border:0; border-radius:10px; cursor:pointer; }
-  #submit:disabled { opacity:.6; cursor:default; }
-  #msg { margin-top:14px; padding:12px; border-radius:10px; display:none; }
-  #msg.ok { display:block; background:#e7f6ec; color:#14532d; }
-  #msg.err { display:block; background:#fdecec; color:#7f1d1d; }
-  .hint { color:var(--muted); font-size:13px; margin-top:4px; }
-  .item { display:flex; gap:12px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; }
-  .item img { width:84px; height:84px; object-fit:cover; border-radius:8px; flex:none; background:#e8eef5; }
-  .item .noimg { width:84px; height:84px; border-radius:8px; flex:none; background:#e8eef5; display:grid; place-items:center; color:var(--muted); font-size:12px; }
-  .item .d { font-weight:600; margin:0 0 4px; }
-  .item .p { color:var(--muted); font-size:14px; margin:0; }
-  .tag { display:inline-block; margin-top:6px; margin-right:6px; font-size:13px; padding:3px 8px; border-radius:999px; }
-  .tag.ai { color:#3b2a8a; background:#eeeafd; }
-  .tag.why { color:#0b4a1f; background:#e7f6ec; }
-  .rank { font-size:12px; color:var(--brand); font-weight:700; }
-  .hidden { display:none; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin:0; color:var(--ink); background:var(--frost);
+    font-family:var(--body); font-size:1rem; line-height:1.55;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 .06  0 0 0 0 .13  0 0 0 0 .22  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.07'/></svg>");
+  }
+  img { max-width:100%; display:block; }
+  button, input, textarea { font:inherit; color:inherit; }
+  :focus-visible { outline:3px solid var(--midnight); outline-offset:3px; }
+  .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position:relative; overflow:hidden; background:var(--midnight) url("assets/hero.jpg") 72% bottom / cover no-repeat;
+    min-height:600px; padding:0 24px;
+  }
+  .bar { max-width:1120px; margin:0 auto; padding:18px 0; display:flex; align-items:center; gap:12px; position:relative; z-index:2; }
+  .bar img { width:40px; height:40px; }
+  .bar b { font-family:var(--display); font-weight:400; font-size:1.5rem; color:var(--frost); letter-spacing:.01em; }
+  .bar span { margin-left:auto; color:var(--ice); font-size:.9rem; }
+  .stage { max-width:1120px; margin:0 auto; position:relative; }
+
+  .big-tag { position:absolute; left:0; top:150px; width:min(480px, 100%); transform-origin:50% -150px;
+    animation:settle 2.8s cubic-bezier(.3,.6,.4,1) 1 both; filter:drop-shadow(8px 10px 0 rgba(7,18,31,.38)); }
+  .big-tag::before { content:""; position:absolute; left:50%; top:-150px; width:3px; height:174px; margin-left:-1.5px; background:var(--frost); z-index:3; }
+  .face { position:relative; background:var(--brass-l); padding:58px 38px 38px;
+    clip-path:polygon(34px 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%, 0 34px); }
+  .face::before { content:""; position:absolute; left:50%; top:12px; width:26px; height:26px; margin-left:-13px; border-radius:50%;
+    background:var(--midnight); box-shadow:0 0 0 6px var(--brass-xl); }
+  .face h1 { font-family:var(--display); font-weight:400; font-size:clamp(2.1rem, 4.4vw, 3.15rem); line-height:1.04; margin:0 0 14px; color:var(--ink); }
+  .face p { margin:0 0 24px; max-width:34ch; font-size:1.05rem; }
+  .cta { display:flex; gap:12px; flex-wrap:wrap; }
+  .btn { appearance:none; border:2px solid var(--midnight); background:var(--midnight); color:var(--frost); padding:12px 20px; font-weight:700; font-size:1rem; cursor:pointer; transition:transform .12s, background .12s; }
+  .btn:hover { background:var(--slate); transform:translateY(-1px); }
+  .btn.alt { background:transparent; color:var(--ink); }
+  .btn.alt:hover { background:rgba(15,34,56,.1); }
+  @keyframes settle { 0%{transform:rotate(9deg)} 22%{transform:rotate(-6deg)} 42%{transform:rotate(3.6deg)} 60%{transform:rotate(-2deg)} 78%{transform:rotate(.9deg)} 100%{transform:rotate(0)} }
+
+  /* ---------- layout ---------- */
+  main { max-width:1120px; margin:0 auto; padding:56px 24px 40px; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:48px; align-items:start; }
+  h2 { font-family:var(--display); font-weight:400; font-size:1.7rem; line-height:1.15; margin:0 0 6px; }
+  .note { color:var(--muted); font-size:.92rem; margin:0; }
+
+  /* ---------- report slip ---------- */
+  .slip { background:var(--paper); border:2px solid var(--ink); box-shadow:8px 8px 0 rgba(15,34,56,.2); position:relative; }
+  .slip-head { padding:22px 24px 16px; border-bottom:2px dashed rgba(18,36,58,.35); }
+  .slip-body { padding:20px 24px 26px; }
+  .kinds { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .kind { appearance:none; cursor:pointer; padding:12px 10px; border:2px solid var(--ink); background:#fff; font-weight:700; }
+  .kind[aria-pressed="true"] { background:var(--midnight); color:var(--frost); }
+  label.f { display:block; font-weight:700; font-size:.95rem; margin:20px 0 4px; }
+  .help { color:var(--muted); font-size:.85rem; margin:0 0 4px; }
+  input[type=text], textarea { width:100%; background:transparent; border:0; border-bottom:2px solid rgba(18,36,58,.4); padding:8px 2px; font-size:1.05rem; border-radius:0; }
+  input[type=text]:focus, textarea:focus { outline:none; border-bottom-color:var(--midnight); background:rgba(227,189,115,.16); }
+  textarea { min-height:96px; resize:vertical; line-height:32px; padding-top:0;
+    background-image:repeating-linear-gradient(transparent 0 31px, rgba(18,36,58,.16) 31px 32px); }
+  textarea:focus { background-color:rgba(227,189,115,.12); }
+  .photo { display:block; border:2px dashed var(--ink); padding:20px; text-align:center; cursor:pointer; background:rgba(207,226,241,.35); }
+  .photo:hover { background:rgba(207,226,241,.7); }
+  .vh:focus-visible + .photo { outline:3px solid var(--midnight); outline-offset:3px; }
+  .photo strong { display:block; }
+  .preview { display:none; margin-top:12px; align-items:center; gap:14px; }
+  .preview img { width:96px; height:96px; object-fit:cover; border:2px solid var(--ink); }
+  .linkbtn { background:none; border:0; padding:0; color:var(--ink); text-decoration:underline; cursor:pointer; font-weight:600; }
+  .private { display:none; margin-top:22px; border:2px dashed var(--brass); background:rgba(227,189,115,.22); padding:4px 16px 18px; }
+  .private h3 { font-size:1rem; margin:14px 0 0; }
+  .go { width:100%; margin-top:26px; padding:15px; }
+  .go[disabled] { opacity:.6; cursor:default; transform:none; }
+  .msg { margin-top:16px; padding:12px 14px; border-left:6px solid; display:none; font-weight:600; }
+  .msg.ok { display:block; background:#e4f3ea; border-color:var(--green); color:#124a33; }
+  .msg.err { display:block; background:#f9e6e6; border-color:var(--red); color:#7a1f1f; }
+
+  /* ---------- tags (results) ---------- */
+  .stack { display:grid; gap:18px; margin-top:16px; }
+  .tag { position:relative; background:var(--brass-l); padding:16px 18px 16px 52px; display:flex; gap:16px; min-height:112px;
+    clip-path:polygon(0 50%, 26px 0, 100% 0, 100% 100%, 26px 100%); }
+  .tag-wrap { filter:drop-shadow(5px 6px 0 rgba(15,34,56,.22)); position:relative; }
+  .tag::before { content:""; position:absolute; left:16px; top:50%; width:14px; height:14px; margin-top:-7px; border-radius:50%; background:var(--frost); box-shadow:inset 0 0 0 3px var(--brass-xl); }
+  .tag .pic, .tag .nopic { width:84px; height:84px; flex:none; border:2px solid var(--ink); }
+  .tag .pic { object-fit:cover; background:#fff; }
+  .tag .nopic { display:grid; place-items:center; font-size:.78rem; color:var(--muted); background:var(--brass-xl); }
+  .tag h3 { font-family:var(--display); font-weight:400; font-size:1.2rem; line-height:1.2; margin:0 0 2px; }
+  .tag .where { margin:0; font-size:.92rem; color:#3a4b61; }
+  .reads { margin:8px 0 0; font-size:.88rem; padding-left:9px; border-left:3px solid var(--ink); }
+  .why { margin:8px 0 0; font-size:.9rem; font-weight:600; }
+  .tag.ranked > div:last-child { padding-right:62px; }
+  .stamp { position:absolute; right:12px; top:-14px; width:74px; height:74px; border-radius:50%; border:3px double var(--red); color:var(--red); display:grid; place-items:center; text-align:center;
+    font-family:var(--display); font-size:.98rem; line-height:1.05; transform:rotate(-9deg); background:rgba(251,253,255,.92); z-index:2; }
+  .results-head { display:flex; align-items:end; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .search { margin-top:14px; }
+  .empty { text-align:center; padding:28px 12px; color:var(--muted); }
+  .empty img { width:200px; margin:0 auto 6px; }
+  .empty b { display:block; color:var(--ink); font-family:var(--display); font-weight:400; font-size:1.25rem; }
+  #matchesBlock { display:none; margin-bottom:44px; }
+
+  footer { max-width:1120px; margin:0 auto; padding:28px 24px 48px; border-top:2px dashed rgba(18,36,58,.3); color:var(--muted); font-size:.9rem; }
+  footer b { color:var(--ink); }
+
+  .claim { margin-top:12px; padding:8px 14px; font-size:.92rem; }
+  dialog.slipdlg { border:2px solid var(--ink); padding:0; width:min(540px, calc(100% - 32px)); background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 rgba(15,34,56,.35); }
+  dialog.slipdlg::backdrop { background:rgba(15,34,56,.68); }
+  .dlg-head { padding:20px 24px 14px; border-bottom:2px dashed rgba(18,36,58,.35); }
+  .dlg-head h2 { font-size:1.5rem; }
+  .dlg-body { padding:6px 24px 24px; }
+  .dlg-actions { display:flex; gap:12px; margin-top:22px; flex-wrap:wrap; }
+  .contact-card { margin-top:18px; background:var(--brass-l); border:2px solid var(--ink); padding:16px 18px; }
+  .contact-card b { display:block; font-family:var(--display); font-weight:400; font-size:1.5rem; word-break:break-word; }
+
+  .trackbtn { appearance:none; background:none; border:2px solid var(--ice); color:var(--frost); padding:7px 14px; font-weight:600; font-size:.92rem; cursor:pointer; margin-left:18px; }
+  .trackbtn:hover { background:rgba(232,241,248,.14); }
+  .trackbtn:focus-visible { outline-color:var(--brass-l); }
+  .escalate { margin-top:22px; padding-top:16px; border-top:2px dashed rgba(18,36,58,.35); }
+  .escalate textarea { min-height:70px; line-height:1.5; background-image:none; }
+  .foot-link { color:var(--ink); font-weight:600; }
+
+  /* ---------- small screens ---------- */
+  @media (max-width: 860px) {
+    .bar .trackbtn { margin-left:auto; }
+    main { grid-template-columns:1fr; gap:44px; padding-top:40px; }
+    .hero { min-height:700px; background-position:72% bottom; background-size:auto 360px; background-color:var(--midnight); }
+    .big-tag { position:relative; top:36px; margin:0 auto; }
+    .bar span { display:none; }
+  }
+  @media (max-width: 480px) {
+    .face { padding:56px 24px 28px; }
+    .tag { padding-left:46px; }
+    .tag .pic, .tag .nopic { width:70px; height:70px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .big-tag { animation:none; } html { scroll-behavior:auto; } .btn:hover { transform:none; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>LostLink</h1>
-  <p class="sub">Lost something on campus? Found something? Report it here.</p>
 
-  <div class="tabs">
-    <button type="button" id="tabReport" class="on">Report an item</button>
-    <button type="button" id="tabBrowse">Found items</button>
+<header class="hero">
+  <div class="bar">
+    <img src="assets/logo.png" alt="">
+    <b>LostLink</b>
+    <span>Built for Winter Hacks</span>
+    <button class="trackbtn" type="button" id="trackOpen">Track a report</button>
   </div>
-
-  <!-- Report view -->
-  <section id="viewReport">
-    <div class="card">
-      <div class="toggle">
-        <button type="button" id="btnLost" class="on">I lost something</button>
-        <button type="button" id="btnFound">I found something</button>
+  <div class="stage">
+    <div class="big-tag">
+      <div class="face">
+        <h1>Find what you lost on campus.</h1>
+        <p>Say what you lost or found. LostLink reads the photo and shows the closest matches.</p>
+        <div class="cta">
+          <button class="btn" type="button" data-kind="lost">I lost something</button>
+          <button class="btn alt" type="button" data-kind="found">I found something</button>
+        </div>
       </div>
-
-      <label for="photo">Photo</label>
-      <input type="file" id="photo" accept="image/*">
-      <img id="preview" alt="Preview of the selected photo">
-      <div class="hint">Optional but helps a lot. AI reads the photo to improve matching. Do not photograph ID cards or phone numbers.</div>
-
-      <label for="desc">Describe the item</label>
-      <textarea id="desc" placeholder="Blue steel water bottle with a sticker on the side"></textarea>
-
-      <label for="place">Where?</label>
-      <input type="text" id="place" placeholder="Library, second floor">
-
-      <button id="submit" type="button">Submit</button>
-      <div id="msg"></div>
     </div>
+  </div>
+</header>
 
-    <div id="matchesWrap" class="hidden">
-      <h2>Possible matches</h2>
-      <div id="matches"></div>
+<main id="main">
+  <section aria-labelledby="reportTitle">
+    <div class="slip">
+      <div class="slip-head">
+        <h2 id="reportTitle">Lost property report</h2>
+        <p class="note">Takes about a minute. A photo makes a match much more likely.</p>
+      </div>
+      <form class="slip-body" id="form" novalidate>
+        <div class="kinds" role="group" aria-label="What are you reporting?">
+          <button type="button" class="kind" id="kLost" aria-pressed="true">I lost something</button>
+          <button type="button" class="kind" id="kFound" aria-pressed="false">I found something</button>
+        </div>
+
+        <label class="f" for="photo">Photo</label>
+        <input class="vh" type="file" id="photo" accept="image/*">
+        <label class="photo" for="photo"><strong>Add a photo</strong><span class="help">Take one now or choose from your gallery. Keep ID cards and phone numbers out of the shot.</span></label>
+        <div class="preview" id="preview"><img id="previewImg" alt="Your selected photo"><button class="linkbtn" type="button" id="removePhoto">Remove photo</button></div>
+
+        <label class="f" for="desc">What is it?</label>
+        <textarea id="desc" placeholder="Black earbuds in a small black case, scratch on the lid"></textarea>
+
+        <label class="f" for="place">Where?</label>
+        <input type="text" id="place" placeholder="Library, second floor">
+
+        <div class="private" id="privateBox">
+          <h3>Only the real owner will see this</h3>
+          <label class="f" for="contact">How can the owner reach you?</label>
+          <p class="help">A phone number or email. It stays hidden until someone describes the item correctly.</p>
+          <input type="text" id="contact" autocomplete="off" placeholder="name@example.com or 98xxxxxx10">
+          <label class="f" for="hidden">A detail only the owner would know</label>
+          <p class="help">For example: what is on the lock screen, or what is inside the bag.</p>
+          <input type="text" id="hidden" autocomplete="off" placeholder="A dog photo on the lock screen">
+        </div>
+
+        <button class="btn go" type="submit" id="go">File report</button>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      </form>
     </div>
   </section>
 
-  <!-- Browse view -->
-  <section id="viewBrowse" class="hidden">
-    <input type="text" id="search" placeholder="Search found items, for example: black earbuds">
-    <h2>Found items</h2>
-    <div id="list"></div>
+  <section aria-labelledby="foundTitle">
+    <div id="matchesBlock">
+      <h2>Closest matches</h2>
+      <p class="note" id="matchesNote">Ranked by what the photo and your description have in common with items turned in.</p>
+      <div class="stack" id="matches"></div>
+    </div>
+
+    <div class="results-head">
+      <div><h2 id="foundTitle">Turned in on campus</h2><p class="note" id="count">Loading...</p></div>
+    </div>
+    <label class="vh" for="search">Search turned-in items</label>
+    <input class="search" type="text" id="search" placeholder="Search, for example: black wallet">
+    <div class="stack" id="list"></div>
   </section>
 </main>
 
+<footer>
+  <b>How it works.</b> Photos go to Amazon S3. Reports are saved in DynamoDB by AWS Lambda. Amazon Bedrock reads each photo to note its type, colour and brand, and the page uses that to rank matches. To claim an item, the owner must describe it, and Bedrock checks that against a detail the finder kept private before any contact is shown.
+  <br><a class="foot-link" href="coordinator.html">Campus coordinator desk</a>
+</footer>
+
+<dialog class="slipdlg" id="claimDlg" aria-labelledby="claimTitle">
+  <div class="dlg-head">
+    <h2>Claim this item</h2>
+    <p class="note" id="claimTitle"></p>
+  </div>
+  <div class="dlg-body">
+    <form id="claimForm" novalidate>
+      <label class="f" for="claimText">Describe it in your own words</label>
+      <p class="help">Say what only the owner would know: marks, what is inside, the lock screen. Do not copy the public description.</p>
+      <textarea id="claimText" maxlength="300"></textarea>
+      <div class="dlg-actions">
+        <button class="btn" type="submit" id="claimGo">Check my claim</button>
+        <button class="btn alt" type="button" id="claimCancel">Cancel</button>
+      </div>
+      <div class="msg" id="claimMsg" role="status" aria-live="polite"></div>
+      <div class="escalate">
+        <button class="linkbtn" type="button" id="escOpen">Cannot describe it? Ask a campus coordinator to verify you</button>
+        <div id="escBox" style="display:none">
+          <p class="help" style="margin-top:10px">A coordinator can see the finder's details and check your proof. Describe the item above as well as you can, then tell us how to reach you.</p>
+          <label class="f" for="escContact">How can the coordinator reach you?</label>
+          <input type="text" id="escContact" autocomplete="off" placeholder="name@example.com or 98xxxxxx10">
+          <label class="f" for="escNote">Anything else that shows it is yours</label>
+          <textarea id="escNote" maxlength="300" placeholder="For example: where you bought it, or when you last used it"></textarea>
+          <div class="dlg-actions"><button class="btn" type="button" id="escGo">Send to coordinator</button></div>
+        </div>
+      </div>
+    </form>
+    <div id="claimResult" style="display:none">
+      <div class="contact-card"><p class="note" style="color:var(--ink)">Verified. You can reach the finder here:</p><b id="claimContact"></b></div>
+      <p class="note" style="margin-top:12px">Meet in a public place on campus, and check the item before you leave.</p>
+      <div class="dlg-actions"><button class="btn" type="button" id="claimDone">Done</button></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="slipdlg" id="trackDlg" aria-labelledby="trackTitle">
+  <div class="dlg-head">
+    <h2 id="trackTitle">Track a report</h2>
+    <p class="note">Use the report ID you were given when you filed it.</p>
+  </div>
+  <div class="dlg-body">
+    <form id="trackForm" novalidate>
+      <label class="f" for="trackId">Report ID</label>
+      <input type="text" id="trackId" autocomplete="off" placeholder="3f2a9c1e or REQ-1A2B3C4D">
+      <div class="dlg-actions">
+        <button class="btn" type="submit" id="trackGo">Check status</button>
+        <button class="btn alt" type="button" id="trackClose">Close</button>
+      </div>
+      <div class="msg" id="trackMsg" role="status" aria-live="polite"></div>
+    </form>
+    <div id="trackResult" aria-live="polite"></div>
+  </div>
+</dialog>
+
 <script>
 const SAVE_URL = "https://t72hvbvvhnrhq6byxltko3scnm0eqawv.lambda-url.ap-southeast-2.on.aws/";
+const TRACK_URL = "https://axvyxroteczo57w2jljx4i6r4a0fbucr.lambda-url.ap-southeast-2.on.aws/";
+const CLAIM_URL = "https://4x43auvg5k6uqnhyyz5a66tz4u0lphav.lambda-url.ap-southeast-2.on.aws/";
 const LIST_URL = "https://msbza5i6x4dt5b6njt7ogxnbzi0rahop.lambda-url.ap-southeast-2.on.aws/";
 
 let kind = "lost";
 let photoBase64 = null;
 let foundItems = [];
-
 const $ = (id) => document.getElementById(id);
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 }
 
-/* ---------- tabs ---------- */
-function showView(name) {
-  $("viewReport").classList.toggle("hidden", name !== "report");
-  $("viewBrowse").classList.toggle("hidden", name !== "browse");
-  $("tabReport").classList.toggle("on", name === "report");
-  $("tabBrowse").classList.toggle("on", name === "browse");
-  if (name === "browse") loadFound().then(renderList);
-}
-$("tabReport").onclick = () => showView("report");
-$("tabBrowse").onclick = () => showView("browse");
-
-/* ---------- lost / found toggle ---------- */
-function setKind(k) {
+/* ---------- kind toggle ---------- */
+function setKind(k, scroll) {
   kind = k;
-  $("btnLost").classList.toggle("on", k === "lost");
-  $("btnFound").classList.toggle("on", k === "found");
+  $("kLost").setAttribute("aria-pressed", k === "lost");
+  $("kFound").setAttribute("aria-pressed", k === "found");
+  $("privateBox").style.display = k === "found" ? "block" : "none";
+  if (scroll) { $("main").scrollIntoView({ behavior: "smooth" }); setTimeout(() => $("desc").focus({ preventScroll: true }), 500); }
 }
-$("btnLost").onclick = () => setKind("lost");
-$("btnFound").onclick = () => setKind("found");
+$("kLost").onclick = () => setKind("lost");
+$("kFound").onclick = () => setKind("found");
+document.querySelectorAll("[data-kind]").forEach((b) => b.addEventListener("click", () => setKind(b.dataset.kind, true)));
 
-/* ---------- photo handling ---------- */
+/* ---------- photo ---------- */
 function resizeImage(file, maxSide = 1024, quality = 0.8) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     const url = URL.createObjectURL(file);
     img.onload = () => {
       const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL("image/jpeg", quality);
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL("image/jpeg", quality);
       URL.revokeObjectURL(url);
       resolve(dataUrl);
     };
-    img.onerror = () => reject(new Error("Could not read that image."));
+    img.onerror = () => reject(new Error("That file could not be read as an image. Choose a JPG or PNG photo."));
     img.src = url;
   });
 }
-
+function clearPhoto() {
+  photoBase64 = null; $("photo").value = ""; $("preview").style.display = "none";
+}
 $("photo").addEventListener("change", async (e) => {
   const file = e.target.files[0];
-  photoBase64 = null;
-  $("preview").style.display = "none";
+  clearPhoto();
   if (!file) return;
   try {
     const dataUrl = await resizeImage(file);
     photoBase64 = dataUrl.split(",")[1];
-    $("preview").src = dataUrl;
-    $("preview").style.display = "block";
-  } catch (err) {
-    show("err", err.message);
-  }
+    $("previewImg").src = dataUrl;
+    $("preview").style.display = "flex";
+  } catch (err) { show("err", err.message); }
 });
+$("removePhoto").onclick = clearPhoto;
 
-function show(type, text) {
-  const m = $("msg");
-  m.className = type;
-  m.textContent = text;
-}
+function show(type, text) { const m = $("msg"); m.className = "msg " + type; m.textContent = text; }
 
-/* ---------- loading found items ---------- */
+/* ---------- data ---------- */
 async function loadFound() {
   try {
     const res = await fetch(LIST_URL + "?kind=found");
     const data = await res.json();
-    foundItems = data.items || [];
-  } catch (e) {
-    foundItems = [];
-  }
+    foundItems = (data.items || []).filter((i) => !i.claimedAt);
+  } catch (e) { foundItems = []; $("count").textContent = "Could not load items. Check your connection and refresh."; return false; }
+  return true;
 }
 
-/* ---------- matching (uses text plus what the AI saw in the photo) ---------- */
+/* ---------- matching ---------- */
 const STOP = new Set(["a","an","the","and","or","of","with","on","in","at","to","my","i","it","is","was","has","have","near","found","lost","some","small","big","very","there","its","for","from","by","this","that","unknown"]);
-
-function norm(w) {
-  w = String(w || "").toLowerCase().trim();
-  if (w === "gray") return "grey";
-  return w;
-}
-
-function words(text) {
-  return String(text || "").toLowerCase().replace(/gray/g, "grey").replace(/[^a-z0-9\s]/g, " ")
-    .split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w));
-}
+const norm = (w) => { w = String(w || "").toLowerCase().trim(); return w === "gray" ? "grey" : w; };
+const words = (t) => String(t || "").toLowerCase().replace(/gray/g, "grey").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w));
 
 function profile(it) {
-  const type = norm(it.aiType), colour = norm(it.aiColour), brand = norm(it.aiBrand);
   const text = [it.description, it.aiType, it.aiColour, it.aiBrand, it.aiFeatures].join(" ");
-  return { type, colour, brand, wordSet: new Set(words(text)), place: words(it.place) };
+  return { type:norm(it.aiType), colour:norm(it.aiColour), brand:norm(it.aiBrand), wordSet:new Set(words(text)), place:words(it.place) };
 }
-
 function scoreMatch(lost, found) {
   const L = profile(lost), F = profile(found);
-  let score = 0;
-  const reasons = [];
-
-  if (L.type && L.type === F.type) { score += 3; reasons.push("same type: " + L.type); }
-  if (L.colour && L.colour === F.colour) { score += 2; reasons.push("same colour: " + L.colour); }
-  if (L.brand && L.brand !== "unknown" && L.brand === F.brand) { score += 2; reasons.push("same brand: " + L.brand); }
-
+  let score = 0; const reasons = [];
+  if (L.type && L.type === F.type) { score += 3; reasons.push("Same type: " + L.type); }
+  if (L.colour && L.colour === F.colour) { score += 2; reasons.push("Same colour: " + L.colour); }
+  if (L.brand && L.brand !== "unknown" && L.brand === F.brand) { score += 2; reasons.push("Same brand: " + L.brand); }
   const used = new Set([L.type, L.colour, L.brand]);
   const shared = [...L.wordSet].filter((w) => F.wordSet.has(w) && !used.has(w));
-  if (shared.length) { score += shared.length; reasons.push("both mention: " + shared.slice(0, 4).join(", ")); }
-
-  const fp = new Set(F.place);
-  const sharedPlace = L.place.filter((w) => fp.has(w));
-  if (sharedPlace.length) { score += sharedPlace.length; reasons.push("same place: " + sharedPlace.join(" ")); }
-
-  return { item: found, score, why: reasons.join("; ") };
+  if (shared.length) { score += shared.length; reasons.push("Both mention " + shared.slice(0, 4).join(", ")); }
+  const fp = new Set(F.place); const sp = L.place.filter((w) => fp.has(w));
+  if (sp.length) { score += sp.length; reasons.push("Same place: " + sp.join(" ")); }
+  return { item:found, score, why:reasons.join(". ") + (reasons.length ? "." : "") };
 }
-
-function topMatches(lost) {
-  return foundItems
-    .map((f) => scoreMatch(lost, f))
-    .filter((m) => m.score > 0)
-    .sort((x, y) => y.score - x.score)
-    .slice(0, 3);
-}
+const topMatches = (lost) => foundItems.map((f) => scoreMatch(lost, f)).filter((m) => m.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
 
 /* ---------- rendering ---------- */
-function aiTag(it) {
+function reads(it) {
   const bits = [it.aiColour, it.aiType].filter(Boolean).join(" ");
+  if (!bits) return "";
   const brand = it.aiBrand && it.aiBrand !== "unknown" ? " (" + it.aiBrand + ")" : "";
-  return bits ? `<span class="tag ai">AI saw: ${esc(bits + brand)}</span>` : "";
+  return `<p class="reads">Photo reads as ${esc(bits + brand)}</p>`;
 }
-
-function itemHtml(it, rank, why) {
-  const img = it.photoUrl ? `<img src="${esc(it.photoUrl)}" alt="">` : `<div class="noimg">No photo</div>`;
-  return `<div class="item">${img}<div>
-    ${rank ? `<div class="rank">${esc(rank)}</div>` : ""}
-    <p class="d">${esc(it.description)}</p>
-    <p class="p">${esc(it.place || "Place not given")}</p>
-    ${aiTag(it)}${why ? `<span class="tag why">${esc(why)}</span>` : ""}
-  </div></div>`;
+function tagHtml(it, rank, why) {
+  const pic = it.photoUrl ? `<img class="pic" src="${esc(it.photoUrl)}" alt="Photo of ${esc(it.description)}">` : `<div class="nopic">No photo</div>`;
+  return `<div class="tag-wrap">${rank ? `<div class="stamp" aria-label="Match ${rank}">Match<br>${rank}</div>` : ""}
+    <article class="tag${rank ? ' ranked' : ''}">${pic}<div><h3>${esc(it.description)}</h3><p class="where">${esc(it.place || "Place not given")}</p>${reads(it)}${why ? `<p class="why">${esc(why)}</p>` : ""}<button class="btn claim" type="button" data-claim="${esc(it.itemId)}">This is mine</button></div></article></div>`;
 }
-
+function emptyHtml(title, text) {
+  return `<div class="empty"><img src="assets/empty.png" alt=""><b>${esc(title)}</b>${esc(text)}</div>`;
+}
 function renderList() {
   const q = words($("search").value);
   const list = foundItems.filter((it) => {
@@ -245,48 +407,169 @@ function renderList() {
     const hay = words([it.description, it.place, it.aiType, it.aiColour, it.aiBrand, it.aiFeatures].join(" "));
     return q.every((w) => hay.some((h) => h.includes(w)));
   });
-  $("list").innerHTML = list.length ? list.map((it) => itemHtml(it)).join("") : '<p class="hint">Nothing found yet.</p>';
+  $("count").textContent = foundItems.length ? `${list.length} of ${foundItems.length} items` : "Nothing yet";
+  if (list.length) $("list").innerHTML = list.map((it) => tagHtml(it)).join("");
+  else if (foundItems.length) $("list").innerHTML = emptyHtml("No item matches that search", "Try fewer words, or search by colour or type.");
+  else $("list").innerHTML = emptyHtml("Nothing has been turned in yet", "If you find something on campus, file a report and it will appear here.");
 }
 $("search").addEventListener("input", renderList);
 
 function renderMatches(matches) {
-  $("matchesWrap").classList.remove("hidden");
+  $("matchesBlock").style.display = "block";
   $("matches").innerHTML = matches.length
-    ? matches.map((m, i) => itemHtml(m.item, "Match " + (i + 1), m.why)).join("")
-    : '<p class="hint">No matching found items yet. Check back soon, or browse the Found items tab.</p>';
+    ? matches.map((m, i) => tagHtml(m.item, i + 1, m.why)).join("")
+    : emptyHtml("No match yet", "Nothing turned in so far fits your description. Check back soon.");
+  $("matchesBlock").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 /* ---------- submit ---------- */
-$("submit").addEventListener("click", async () => {
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
   const description = $("desc").value.trim();
   const place = $("place").value.trim();
-  if (!description) { show("err", "Please describe the item."); return; }
+  if (!description) { show("err", "Describe the item so others can recognise it."); $("desc").focus(); return; }
+  if (kind === "found" && !$("contact").value.trim()) { show("err", "Add a phone number or email so the owner can reach you."); $("contact").focus(); return; }
 
-  $("submit").disabled = true;
-  show("ok", photoBase64 ? "Sending and reading your photo..." : "Sending...");
-  $("matchesWrap").classList.add("hidden");
+  $("go").disabled = true;
+  show("ok", photoBase64 ? "Filing your report and reading the photo..." : "Filing your report...");
+  $("matchesBlock").style.display = "none";
+  const payload = { kind, description, place, photoBase64, contentType:"image/jpeg" };
+  if (kind === "found") { payload.contact = $("contact").value.trim(); payload.hiddenDetail = $("hidden").value.trim(); }
   try {
-    const res = await fetch(SAVE_URL, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ kind, description, place, photoBase64, contentType: "image/jpeg" })
-    });
+    const res = await fetch(SAVE_URL, { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify(payload) });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Something went wrong.");
-    show("ok", "Saved. Your report ID is " + data.itemId.slice(0, 8) + ".");
-
-    if (kind === "lost") {
-      await loadFound();
-      renderMatches(topMatches({ description, place, ...(data.ai || {}) }));
-    }
-    $("desc").value = ""; $("place").value = "";
-    $("photo").value = ""; photoBase64 = null; $("preview").style.display = "none";
+    if (!res.ok) throw new Error(data.error || "The report could not be saved. Try again.");
+    show("ok", "Report filed. Your report ID is " + data.itemId.slice(0, 8) + ". Keep it to track this report.");
+    const ai = data.ai || {};
+    const wasLost = kind === "lost";
+    $("desc").value = ""; $("place").value = ""; $("contact").value = ""; $("hidden").value = ""; clearPhoto();
+    await loadFound();
+    renderList();
+    if (wasLost) renderMatches(topMatches({ description, place, ...ai }));
   } catch (err) {
-    show("err", err.message || "Could not reach the server. Try again.");
-  } finally {
-    $("submit").disabled = false;
-  }
+    show("err", err.message || "Could not reach the server. Check your connection and try again.");
+  } finally { $("go").disabled = false; }
 });
+
+/* ---------- claiming ---------- */
+let claimId = null;
+function claimMsg(type, text) { const m = $("claimMsg"); m.className = "msg " + type; m.textContent = text; }
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-claim]");
+  if (!b) return;
+  const it = foundItems.find((x) => x.itemId === b.dataset.claim);
+  if (!it) return;
+  claimId = it.itemId;
+  $("claimTitle").textContent = it.description + (it.place ? ", " + it.place : "");
+  $("claimText").value = ""; $("claimMsg").className = "msg";
+  $("claimResult").style.display = "none"; $("claimForm").style.display = "block";
+  $("escBox").style.display = "none"; ["escContact","escNote"].forEach((i) => ($(i).value = "")); $("claimGo").disabled = false; $("escGo").disabled = false;
+  if ($("trackDlg").open) $("trackDlg").close();
+  $("claimDlg").showModal(); $("claimText").focus();
+});
+$("claimCancel").onclick = () => $("claimDlg").close();
+$("claimDone").onclick = () => $("claimDlg").close();
+$("claimForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const claim = $("claimText").value.trim();
+  if (claim.length < 8) { claimMsg("err", "Add more detail so the finder can be sure it is yours."); return; }
+  $("claimGo").disabled = true; claimMsg("ok", "Checking your claim...");
+  try {
+    const res = await fetch(CLAIM_URL, { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify({ itemId: claimId, claim }) });
+    const data = await res.json();
+    if (data.verified) {
+      $("claimContact").textContent = data.contact || "The finder left no contact. Ask at the campus help desk.";
+      $("claimForm").style.display = "none"; $("claimResult").style.display = "block";
+      await loadFound(); renderList();
+    } else {
+      claimMsg("err", data.message || "That description does not match closely enough.");
+    }
+  } catch (err) { claimMsg("err", "Could not reach the server. Check your connection and try again."); }
+  finally { $("claimGo").disabled = false; }
+});
+
+/* ---------- coordinator request (from the claim dialog) ---------- */
+async function api(url, payload) {
+  const res = await fetch(url, { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify(payload) });
+  let data = {}; try { data = await res.json(); } catch (e) {}
+  return { ok: res.ok, data };
+}
+$("escOpen").onclick = () => { const b = $("escBox"); b.style.display = b.style.display === "none" ? "block" : "none"; };
+$("escGo").onclick = async () => {
+  const claim = $("claimText").value.trim(), contact = $("escContact").value.trim(), note = $("escNote").value.trim();
+  if (claim.length < 8) { claimMsg("err", "First describe the item above, even roughly, so the coordinator knows what you are claiming."); $("claimText").focus(); return; }
+  if (contact.length < 5) { claimMsg("err", "Add a phone number or email so the coordinator can reach you."); $("escContact").focus(); return; }
+  $("escGo").disabled = true; claimMsg("ok", "Sending your request...");
+  try {
+    const { ok, data } = await api(TRACK_URL, { action:"requestReview", itemId:claimId, claim, contact, note });
+    if (!ok) throw new Error(data.message || "The request could not be sent. Try again.");
+    claimMsg("ok", "Request sent. Your request ID is " + data.requestId + ". Keep it to track the decision. A coordinator will contact you.");
+    $("escBox").style.display = "none"; $("claimGo").disabled = true;
+  } catch (err) { claimMsg("err", err.message || "Could not reach the server. Try again."); $("escGo").disabled = false; }
+};
+
+/* ---------- track a report ---------- */
+function trackMsg(type, text) { const m = $("trackMsg"); m.className = "msg " + type; m.textContent = text; }
+const STATUS_TITLE = { waiting:"Waiting for its owner", review:"A coordinator is checking a claim", claimed:"Owner verified", handed_over:"Handed over" };
+const STATUS_TEXT = {
+  waiting:"Nobody has claimed this item yet. Keep it safe until someone does.",
+  review:"Someone could not describe the item and asked a coordinator to verify them. The coordinator may contact you.",
+  claimed:"An owner was verified and received your contact. Close this report once you have handed the item over.",
+  handed_over:"This report is closed. Thank you for handing it in."
+};
+$("trackOpen").onclick = () => { trackMsg("ok", ""); $("trackMsg").className = "msg"; $("trackResult").innerHTML = ""; $("trackId").value = ""; $("trackDlg").showModal(); $("trackId").focus(); };
+$("trackClose").onclick = () => $("trackDlg").close();
+$("trackForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id = $("trackId").value.trim();
+  $("trackResult").innerHTML = "";
+  if (id.length < 8) { trackMsg("err", "Enter the report ID you were given. It has 8 characters, or starts with REQ-."); return; }
+  $("trackGo").disabled = true; trackMsg("ok", "Looking up your report...");
+  try {
+    const { ok, data } = await api(TRACK_URL, { action:"status", id });
+    if (!ok) { trackMsg("err", data.message || "No report found with that ID."); return; }
+    $("trackMsg").className = "msg";
+    await loadFound();
+    showTrack(data);
+  } catch (err) { trackMsg("err", "Could not reach the server. Check your connection and try again."); }
+  finally { $("trackGo").disabled = false; }
+});
+function dateOf(t) { return t ? new Date(t).toLocaleDateString(undefined, { day:"numeric", month:"short" }) : ""; }
+function showTrack(d) {
+  const box = $("trackResult");
+  if (d.type === "lost") {
+    $("trackDlg").close();
+    $("matchesNote").textContent = "Matches for your lost report: " + d.description;
+    renderMatches(topMatches(d));
+    return;
+  }
+  if (d.type === "request") {
+    const title = { pending:"Waiting for a coordinator", approved:"Approved", rejected:"Not approved" }[d.status];
+    const text = d.decisionNote || { pending:"A coordinator will check your request and contact you. Check back with this ID.", approved:"A coordinator approved your request. They will contact you.", rejected:"A coordinator could not verify this claim." }[d.status];
+    box.innerHTML = `<div class="contact-card"><p class="note" style="color:var(--ink)">Request about: ${esc(d.description)}. Filed ${esc(dateOf(d.createdAt))}.</p><b>${esc(title)}</b></div><p class="note" style="margin-top:12px">${esc(text)}</p>`;
+    return;
+  }
+  const s = d.status;
+  box.innerHTML = `<div class="contact-card"><p class="note" style="color:var(--ink)">${esc(d.description)}${d.place ? ", " + esc(d.place) : ""}. Filed ${esc(dateOf(d.createdAt))}.</p><b>${esc(STATUS_TITLE[s])}</b></div>
+    <p class="note" style="margin-top:12px">${esc(STATUS_TEXT[s])}</p>` +
+    (s === "handed_over" ? "" : `<form id="hvForm" novalidate><label class="f" for="hvContact">Handed it over? Type the contact you left on this report.</label>
+      <input type="text" id="hvContact" autocomplete="off"><div class="dlg-actions"><button class="btn" type="submit" id="hvGo">Mark as handed over</button></div>
+      <div class="msg" id="hvMsg" role="status" aria-live="polite"></div></form>`);
+  const f = $("hvForm");
+  if (f) f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const m = $("hvMsg"); $("hvGo").disabled = true; m.className = "msg ok"; m.textContent = "Closing the report...";
+    try {
+      const { ok, data } = await api(TRACK_URL, { action:"handover", id:d.id, contact:$("hvContact").value });
+      if (!ok) throw new Error(data.message || "Could not close the report.");
+      box.innerHTML = `<div class="contact-card"><b>Handed over</b></div><p class="note" style="margin-top:12px">${esc(STATUS_TEXT.handed_over)}</p>`;
+      await loadFound(); renderList();
+    } catch (err) { m.className = "msg err"; m.textContent = err.message || "Could not reach the server."; $("hvGo").disabled = false; }
+  });
+}
+
+setKind("lost");
+loadFound().then(renderList);
 </script>
 </body>
 </html>

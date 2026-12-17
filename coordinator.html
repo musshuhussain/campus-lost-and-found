@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f2238">
+<title>Coordinator desk - LostLink</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --midnight:#0f2238; --slate:#1b3556; --frost:#e8f1f8; --ice:#cfe2f1; --brass:#b7863a; --brass-l:#e3bd73; --brass-xl:#f1d79a;
+    --ink:#12243a; --muted:#4c6078; --paper:#fbfdff; --red:#a82e2e; --green:#1f6b4a;
+    --display:"Gloock", Georgia, serif; --body:"Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--frost); color:var(--ink); font-family:var(--body); line-height:1.55; }
+  :focus-visible { outline:3px solid var(--midnight); outline-offset:3px; }
+  .top { background:var(--midnight); color:var(--frost); }
+  .top div { max-width:980px; margin:0 auto; padding:16px 24px; display:flex; align-items:center; gap:12px; }
+  .top img { width:36px; height:36px; }
+  .top b { font-family:var(--display); font-weight:400; font-size:1.4rem; }
+  .top span { color:var(--ice); }
+  .top a { margin-left:auto; color:var(--ice); }
+  .top button { margin-left:auto; background:none; border:2px solid var(--ice); color:var(--frost); padding:6px 12px; font-weight:600; cursor:pointer; }
+  main { max-width:980px; margin:0 auto; padding:36px 24px 60px; }
+  h1, h2 { font-family:var(--display); font-weight:400; margin:0 0 6px; line-height:1.15; }
+  h1 { font-size:2rem; } h2 { font-size:1.45rem; margin-top:34px; }
+  .note { color:var(--muted); margin:0; }
+  label { display:block; font-weight:700; margin:18px 0 4px; }
+  input[type=password], textarea { width:100%; background:transparent; border:0; border-bottom:2px solid rgba(18,36,58,.4); padding:8px 2px; font:inherit; font-size:1.05rem; border-radius:0; }
+  input:focus, textarea:focus { outline:none; border-bottom-color:var(--midnight); background:rgba(227,189,115,.16); }
+  textarea { min-height:72px; resize:vertical; }
+  .btn { appearance:none; border:2px solid var(--midnight); background:var(--midnight); color:var(--frost); padding:11px 18px; font:inherit; font-weight:700; cursor:pointer; }
+  .btn:hover { background:var(--slate); }
+  .btn.alt { background:transparent; color:var(--ink); }
+  .btn.red { background:#fff; color:var(--red); border-color:var(--red); }
+  .btn[disabled] { opacity:.55; cursor:default; }
+  .slip { background:var(--paper); border:2px solid var(--ink); box-shadow:8px 8px 0 rgba(15,34,56,.2); padding:22px 24px; max-width:460px; margin-top:22px; }
+  .msg { margin-top:14px; padding:12px 14px; border-left:6px solid; display:none; font-weight:600; }
+  .msg.ok { display:block; background:#e4f3ea; border-color:var(--green); color:#124a33; }
+  .msg.err { display:block; background:#f9e6e6; border-color:var(--red); color:#7a1f1f; }
+  .case { background:var(--paper); border:2px solid var(--ink); box-shadow:8px 8px 0 rgba(15,34,56,.2); margin-top:22px; }
+  .case-top { display:flex; gap:16px; padding:18px 20px; border-bottom:2px dashed rgba(18,36,58,.35); background:var(--brass-l); }
+  .pic, .nopic { width:96px; height:96px; flex:none; border:2px solid var(--ink); }
+  .pic { object-fit:cover; background:#fff; }
+  .nopic { display:grid; place-items:center; background:var(--brass-xl); color:var(--muted); font-size:.8rem; }
+  .case h3 { font-family:var(--display); font-weight:400; font-size:1.3rem; margin:0 0 2px; line-height:1.2; }
+  .case-top p { margin:0; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:0 28px; padding:6px 20px 4px; }
+  .grid div { padding:12px 0; border-bottom:1px solid rgba(18,36,58,.15); }
+  .grid dt { font-size:.85rem; color:var(--muted); font-weight:600; }
+  .grid dd { margin:2px 0 0; font-weight:600; word-break:break-word; }
+  .decide { padding:6px 20px 20px; }
+  .decide .row { display:flex; gap:12px; flex-wrap:wrap; margin-top:14px; }
+  .state { padding:14px 20px 18px; font-weight:600; }
+  .state.approved { color:var(--green); } .state.rejected { color:var(--red); }
+  .empty { margin-top:22px; padding:28px; text-align:center; color:var(--muted); border:2px dashed rgba(18,36,58,.35); }
+  @media (max-width:640px) { .grid { grid-template-columns:1fr; } .case-top { flex-direction:column; } }
+</style>
+</head>
+<body>
+<div class="top"><div>
+  <img src="assets/logo.png" alt=""><b>LostLink</b><span>Coordinator desk</span>
+  <a href="index.html" id="back">Back to the public page</a>
+  <button type="button" id="signout" style="display:none">Sign out</button>
+</div></div>
+
+<main>
+  <section id="signin">
+    <h1>Coordinator sign-in</h1>
+    <p class="note">For campus staff who verify ownership when an owner cannot describe an item.</p>
+    <form class="slip" id="signForm" novalidate>
+      <label for="key" style="margin-top:0">Passcode</label>
+      <input type="password" id="key" autocomplete="off">
+      <div style="margin-top:20px"><button class="btn" type="submit" id="signGo">Sign in</button></div>
+      <div class="msg" id="signMsg" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section id="desk" style="display:none">
+    <h1>Verification requests</h1>
+    <p class="note">Each request shows what the finder recorded and what the person said. Check both, contact them if you need to, then decide.</p>
+    <h2>Waiting for a decision</h2>
+    <div id="pending"></div>
+    <h2>Decided</h2>
+    <div id="decided"></div>
+  </section>
+</main>
+
+<script>
+const COORD_URL = "https://qtldj4lvw6473ecfvzl7xg46vy0qckxf.lambda-url.ap-southeast-2.on.aws/";
+let key = sessionStorage.getItem("lostlink-desk") || "";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const when = (t) => t ? new Date(t).toLocaleString(undefined, { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }) : "";
+
+async function call(payload) {
+  const res = await fetch(COORD_URL, { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify({ key, ...payload }) });
+  let data = {}; try { data = await res.json(); } catch (e) {}
+  return { ok:res.ok, status:res.status, data };
+}
+function msg(type, text) { const m = $("signMsg"); m.className = "msg " + type; m.textContent = text; }
+
+function caseHtml(r) {
+  const it = r.item || {};
+  const pic = it.photoUrl ? `<img class="pic" src="${esc(it.photoUrl)}" alt="Photo of the item">` : `<div class="nopic">No photo</div>`;
+  const reads = [it.aiColour, it.aiType].filter(Boolean).join(" ") + (it.aiBrand && it.aiBrand !== "unknown" ? " (" + it.aiBrand + ")" : "");
+  const decided = r.status !== "pending";
+  const foot = decided
+    ? `<p class="state ${esc(r.status)}">${r.status === "approved" ? "Approved" : "Not approved"} on ${esc(when(r.decidedAt))}${r.decisionNote ? ". Message sent to the person: " + esc(r.decisionNote) : "."}</p>`
+    : `<div class="decide">
+        <label for="n-${esc(r.requestId)}">Message for the person asking (they see it when they track ${esc(r.shortId)})</label>
+        <textarea id="n-${esc(r.requestId)}" maxlength="300" placeholder="For example: collect it from the Student Affairs office, Room 12, with your ID"></textarea>
+        <div class="row">
+          <button class="btn" type="button" data-act="approve" data-id="${esc(r.requestId)}">Approve and mark claimed</button>
+          <button class="btn red" type="button" data-act="reject" data-id="${esc(r.requestId)}">Do not approve</button>
+        </div></div>`;
+  return `<article class="case">
+    <div class="case-top">${pic}<div><h3>${esc(it.description || "Item no longer available")}</h3><p>${esc(it.place || "Place not given")}</p>${reads.trim() ? `<p>Photo reads as ${esc(reads)}</p>` : ""}<p style="margin-top:6px;font-weight:600">Request ${esc(r.shortId)}, filed ${esc(when(r.createdAt))}</p></div></div>
+    <dl class="grid">
+      <div><dt>Finder's contact</dt><dd>${esc(it.contact || "None left")}</dd></div>
+      <div><dt>Private detail the finder recorded</dt><dd>${esc(it.hiddenDetail || "None recorded")}</dd></div>
+      <div><dt>Person asking, contact</dt><dd>${esc(r.claimerContact)}</dd></div>
+      <div><dt>What they said about the item</dt><dd>${esc(r.claim)}</dd></div>
+      <div style="grid-column:1/-1"><dt>Extra proof they gave</dt><dd>${esc(r.note || "None")}</dd></div>
+    </dl>${foot}</article>`;
+}
+
+async function load() {
+  const { ok, status, data } = await call({ action:"list" });
+  if (!ok) {
+    if (status === 401) { sessionStorage.removeItem("lostlink-desk"); key = ""; showSignin(); msg("err", data.message || "That passcode is not correct."); }
+    else msg("err", data.message || "Could not load requests. Try again.");
+    return false;
+  }
+  const reqs = data.requests || [];
+  const p = reqs.filter((r) => r.status === "pending"), d = reqs.filter((r) => r.status !== "pending");
+  $("pending").innerHTML = p.length ? p.map(caseHtml).join("") : `<div class="empty">No requests are waiting. New ones appear here when someone asks for verification.</div>`;
+  $("decided").innerHTML = d.length ? d.map(caseHtml).join("") : `<div class="empty">Nothing decided yet.</div>`;
+  return true;
+}
+function showSignin() { $("signin").style.display = "block"; $("desk").style.display = "none"; $("signout").style.display = "none"; $("back").style.display = ""; }
+function showDesk() { $("signin").style.display = "none"; $("desk").style.display = "block"; $("signout").style.display = ""; $("back").style.display = "none"; }
+
+$("signForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  key = $("key").value; if (!key) { msg("err", "Enter the passcode."); return; }
+  $("signGo").disabled = true; msg("ok", "Checking...");
+  try {
+    sessionStorage.setItem("lostlink-desk", key);
+    if (await load()) { showDesk(); $("key").value = ""; msg("ok", ""); $("signMsg").className = "msg"; }
+  } catch (err) { msg("err", "Could not reach the server. Check your connection and try again."); }
+  finally { $("signGo").disabled = false; }
+});
+$("signout").onclick = () => { sessionStorage.removeItem("lostlink-desk"); key = ""; showSignin(); $("signMsg").className = "msg"; };
+
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const id = b.dataset.id;
+  const note = document.getElementById("n-" + id).value;
+  const approve = b.dataset.act === "approve";
+  if (approve && !confirm("Approve this request? The item will be marked as claimed.")) return;
+  b.disabled = true;
+  try {
+    const { ok, data } = await call({ action:"decide", requestId:id, decision:b.dataset.act, note });
+    if (!ok) { alert(data.message || "Could not save the decision."); b.disabled = false; return; }
+    await load();
+  } catch (err) { alert("Could not reach the server. Try again."); b.disabled = false; }
+});
+
+if (key) load().then((ok) => { if (ok) showDesk(); });
+</script>
+</body>
+</html>
