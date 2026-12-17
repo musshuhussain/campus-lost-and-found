@@ -33,7 +33,9 @@
   .item .noimg { width:84px; height:84px; border-radius:8px; flex:none; background:#e8eef5; display:grid; place-items:center; color:var(--muted); font-size:12px; }
   .item .d { font-weight:600; margin:0 0 4px; }
   .item .p { color:var(--muted); font-size:14px; margin:0; }
-  .why { display:inline-block; margin-top:6px; font-size:13px; color:#0b4a1f; background:#e7f6ec; padding:3px 8px; border-radius:999px; }
+  .tag { display:inline-block; margin-top:6px; margin-right:6px; font-size:13px; padding:3px 8px; border-radius:999px; }
+  .tag.ai { color:#3b2a8a; background:#eeeafd; }
+  .tag.why { color:#0b4a1f; background:#e7f6ec; }
   .rank { font-size:12px; color:var(--brand); font-weight:700; }
   .hidden { display:none; }
 </style>
@@ -59,7 +61,7 @@
       <label for="photo">Photo</label>
       <input type="file" id="photo" accept="image/*">
       <img id="preview" alt="Preview of the selected photo">
-      <div class="hint">Optional but helps a lot. Do not photograph ID cards or phone numbers.</div>
+      <div class="hint">Optional but helps a lot. AI reads the photo to improve matching. Do not photograph ID cards or phone numbers.</div>
 
       <label for="desc">Describe the item</label>
       <textarea id="desc" placeholder="Blue steel water bottle with a sticker on the side"></textarea>
@@ -79,7 +81,7 @@
 
   <!-- Browse view -->
   <section id="viewBrowse" class="hidden">
-    <input type="text" id="search" placeholder="Search found items, for example: black wallet">
+    <input type="text" id="search" placeholder="Search found items, for example: black earbuds">
     <h2>Found items</h2>
     <div id="list"></div>
   </section>
@@ -171,23 +173,43 @@ async function loadFound() {
   }
 }
 
-/* ---------- matching ---------- */
-const STOP = new Set(["a","an","the","and","or","of","with","on","in","at","to","my","i","it","is","was","has","have","near","found","lost","some","small","big","very","there","its","for","from","by","this","that"]);
+/* ---------- matching (uses text plus what the AI saw in the photo) ---------- */
+const STOP = new Set(["a","an","the","and","or","of","with","on","in","at","to","my","i","it","is","was","has","have","near","found","lost","some","small","big","very","there","its","for","from","by","this","that","unknown"]);
+
+function norm(w) {
+  w = String(w || "").toLowerCase().trim();
+  if (w === "gray") return "grey";
+  return w;
+}
 
 function words(text) {
-  return String(text || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w));
+  return String(text || "").toLowerCase().replace(/gray/g, "grey").replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w));
+}
+
+function profile(it) {
+  const type = norm(it.aiType), colour = norm(it.aiColour), brand = norm(it.aiBrand);
+  const text = [it.description, it.aiType, it.aiColour, it.aiBrand, it.aiFeatures].join(" ");
+  return { type, colour, brand, wordSet: new Set(words(text)), place: words(it.place) };
 }
 
 function scoreMatch(lost, found) {
-  const a = new Set(words(lost.description));
-  const b = new Set(words(found.description));
-  const shared = [...a].filter((w) => b.has(w));
-  const pa = words(lost.place), pb = new Set(words(found.place));
-  const sharedPlace = pa.filter((w) => pb.has(w));
-  const score = shared.length * 2 + sharedPlace.length;
+  const L = profile(lost), F = profile(found);
+  let score = 0;
   const reasons = [];
-  if (shared.length) reasons.push("both mention: " + shared.slice(0, 4).join(", "));
-  if (sharedPlace.length) reasons.push("same place: " + sharedPlace.join(" "));
+
+  if (L.type && L.type === F.type) { score += 3; reasons.push("same type: " + L.type); }
+  if (L.colour && L.colour === F.colour) { score += 2; reasons.push("same colour: " + L.colour); }
+  if (L.brand && L.brand !== "unknown" && L.brand === F.brand) { score += 2; reasons.push("same brand: " + L.brand); }
+
+  const used = new Set([L.type, L.colour, L.brand]);
+  const shared = [...L.wordSet].filter((w) => F.wordSet.has(w) && !used.has(w));
+  if (shared.length) { score += shared.length; reasons.push("both mention: " + shared.slice(0, 4).join(", ")); }
+
+  const fp = new Set(F.place);
+  const sharedPlace = L.place.filter((w) => fp.has(w));
+  if (sharedPlace.length) { score += sharedPlace.length; reasons.push("same place: " + sharedPlace.join(" ")); }
+
   return { item: found, score, why: reasons.join("; ") };
 }
 
@@ -200,16 +222,27 @@ function topMatches(lost) {
 }
 
 /* ---------- rendering ---------- */
-function itemHtml(it, extra) {
+function aiTag(it) {
+  const bits = [it.aiColour, it.aiType].filter(Boolean).join(" ");
+  const brand = it.aiBrand && it.aiBrand !== "unknown" ? " (" + it.aiBrand + ")" : "";
+  return bits ? `<span class="tag ai">AI saw: ${esc(bits + brand)}</span>` : "";
+}
+
+function itemHtml(it, rank, why) {
   const img = it.photoUrl ? `<img src="${esc(it.photoUrl)}" alt="">` : `<div class="noimg">No photo</div>`;
-  return `<div class="item">${img}<div>${extra || ""}<p class="d">${esc(it.description)}</p><p class="p">${esc(it.place || "Place not given")}</p></div></div>`;
+  return `<div class="item">${img}<div>
+    ${rank ? `<div class="rank">${esc(rank)}</div>` : ""}
+    <p class="d">${esc(it.description)}</p>
+    <p class="p">${esc(it.place || "Place not given")}</p>
+    ${aiTag(it)}${why ? `<span class="tag why">${esc(why)}</span>` : ""}
+  </div></div>`;
 }
 
 function renderList() {
   const q = words($("search").value);
   const list = foundItems.filter((it) => {
     if (!q.length) return true;
-    const hay = words(it.description + " " + it.place);
+    const hay = words([it.description, it.place, it.aiType, it.aiColour, it.aiBrand, it.aiFeatures].join(" "));
     return q.every((w) => hay.some((h) => h.includes(w)));
   });
   $("list").innerHTML = list.length ? list.map((it) => itemHtml(it)).join("") : '<p class="hint">Nothing found yet.</p>';
@@ -219,7 +252,7 @@ $("search").addEventListener("input", renderList);
 function renderMatches(matches) {
   $("matchesWrap").classList.remove("hidden");
   $("matches").innerHTML = matches.length
-    ? matches.map((m, i) => itemHtml(m.item, `<div class="rank">Match ${i + 1}</div>`).replace("</p></div></div>", `</p><span class="why">${esc(m.why)}</span></div></div>`)).join("")
+    ? matches.map((m, i) => itemHtml(m.item, "Match " + (i + 1), m.why)).join("")
     : '<p class="hint">No matching found items yet. Check back soon, or browse the Found items tab.</p>';
 }
 
@@ -230,7 +263,7 @@ $("submit").addEventListener("click", async () => {
   if (!description) { show("err", "Please describe the item."); return; }
 
   $("submit").disabled = true;
-  show("ok", "Sending...");
+  show("ok", photoBase64 ? "Sending and reading your photo..." : "Sending...");
   $("matchesWrap").classList.add("hidden");
   try {
     const res = await fetch(SAVE_URL, {
@@ -244,7 +277,7 @@ $("submit").addEventListener("click", async () => {
 
     if (kind === "lost") {
       await loadFound();
-      renderMatches(topMatches({ description, place }));
+      renderMatches(topMatches({ description, place, ...(data.ai || {}) }));
     }
     $("desc").value = ""; $("place").value = "";
     $("photo").value = ""; photoBase64 = null; $("preview").style.display = "none";
