@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LostLink - Campus Lost and Found</title>
+<style>
+  :root { --ink:#16202e; --muted:#5b6b7f; --line:#d9e2ec; --brand:#1d5fd1; --bg:#f4f8fc; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 520px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 26px; margin: 8px 0 2px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; }
+  .toggle { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
+  .toggle button { padding:12px; border:1px solid var(--line); background:#fff; border-radius:10px; font-size:16px; cursor:pointer; }
+  .toggle button.on { background:var(--brand); color:#fff; border-color:var(--brand); }
+  label { display:block; font-weight:600; margin:14px 0 6px; }
+  input[type=text], textarea { width:100%; padding:12px; font-size:16px; border:1px solid var(--line); border-radius:10px; font-family:inherit; }
+  textarea { min-height: 90px; resize: vertical; }
+  input[type=file] { width:100%; font-size:15px; }
+  #preview { max-width:100%; max-height:220px; border-radius:10px; margin-top:10px; display:none; }
+  #submit { width:100%; margin-top:20px; padding:14px; font-size:17px; font-weight:600; color:#fff; background:var(--brand); border:0; border-radius:10px; cursor:pointer; }
+  #submit:disabled { opacity:.6; cursor:default; }
+  #msg { margin-top:14px; padding:12px; border-radius:10px; display:none; }
+  #msg.ok { display:block; background:#e7f6ec; color:#14532d; }
+  #msg.err { display:block; background:#fdecec; color:#7f1d1d; }
+  .hint { color:var(--muted); font-size:13px; margin-top:4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>LostLink</h1>
+  <p class="sub">Lost something on campus? Found something? Report it here.</p>
+
+  <div class="card">
+    <div class="toggle">
+      <button type="button" id="btnLost" class="on">I lost something</button>
+      <button type="button" id="btnFound">I found something</button>
+    </div>
+
+    <label for="photo">Photo</label>
+    <input type="file" id="photo" accept="image/*">
+    <img id="preview" alt="Preview of the selected photo">
+    <div class="hint">Optional but helps a lot. Do not photograph ID cards or phone numbers.</div>
+
+    <label for="desc">Describe the item</label>
+    <textarea id="desc" placeholder="Blue steel water bottle with a sticker on the side"></textarea>
+
+    <label for="place">Where?</label>
+    <input type="text" id="place" placeholder="Library, second floor">
+
+    <button id="submit" type="button">Submit</button>
+    <div id="msg"></div>
+  </div>
+</main>
+
+<script>
+const API_URL = "https://t72hvbvvhnrhq6byxltko3scnm0eqawv.lambda-url.ap-southeast-2.on.aws/";
+
+let kind = "lost";
+let photoBase64 = null;
+
+const $ = (id) => document.getElementById(id);
+const btnLost = $("btnLost"), btnFound = $("btnFound");
+
+function setKind(k) {
+  kind = k;
+  btnLost.classList.toggle("on", k === "lost");
+  btnFound.classList.toggle("on", k === "found");
+}
+btnLost.onclick = () => setKind("lost");
+btnFound.onclick = () => setKind("found");
+
+// Shrink the photo in the browser so the upload stays small and fast.
+function resizeImage(file, maxSide = 1024, quality = 0.8) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", quality);
+      URL.revokeObjectURL(url);
+      resolve(dataUrl);
+    };
+    img.onerror = () => reject(new Error("Could not read that image."));
+    img.src = url;
+  });
+}
+
+$("photo").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  photoBase64 = null;
+  $("preview").style.display = "none";
+  if (!file) return;
+  try {
+    const dataUrl = await resizeImage(file);
+    photoBase64 = dataUrl.split(",")[1];
+    $("preview").src = dataUrl;
+    $("preview").style.display = "block";
+  } catch (err) {
+    show("err", err.message);
+  }
+});
+
+function show(type, text) {
+  const m = $("msg");
+  m.className = type;
+  m.textContent = text;
+}
+
+$("submit").addEventListener("click", async () => {
+  const description = $("desc").value.trim();
+  const place = $("place").value.trim();
+  if (!description) { show("err", "Please describe the item."); return; }
+
+  $("submit").disabled = true;
+  show("ok", "Sending...");
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ kind, description, place, photoBase64, contentType: "image/jpeg" })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Something went wrong.");
+    show("ok", "Saved. Your report ID is " + data.itemId.slice(0, 8) + ".");
+    $("desc").value = ""; $("place").value = "";
+    $("photo").value = ""; photoBase64 = null; $("preview").style.display = "none";
+  } catch (err) {
+    show("err", err.message || "Could not reach the server. Try again.");
+  } finally {
+    $("submit").disabled = false;
+  }
+});
+</script>
+</body>
+</html>
